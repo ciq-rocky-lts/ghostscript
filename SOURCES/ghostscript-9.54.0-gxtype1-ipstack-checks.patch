@@ -1,0 +1,45 @@
+From eba3379360caec1d881d96c5d51ed4282278cd1f Mon Sep 17 00:00:00 2001
+From: Chris Liddell <chris.liddell@artifex.com>
+Date: Thu, 1 Sep 2026 13:57:33 +0100
+Subject: [PATCH] Type 1 interpreter - check the interpreter stack on push
+
+Adapted from upstream eba3379360caec1d881d96c5d51ed4282278cd1f:
+only the base/gxtype1.c hunks (gs_type1_piece_codes). The gxtype1.h
+macro hunk ships as Patch23 in this spec; eba33793's copyright-year
+line is dropped. Closes the unchecked &ipsp[1].cs_data pushes at
+gxtype1.c:463/:483 (upstream oss-fuzz 50326, 2022).
+
+diff --git a/base/gxtype1.c b/base/gxtype1.c
+index d3af50ece2..27c44e1c56 100644
+--- a/base/gxtype1.c
++++ b/base/gxtype1.c
+@@ -1,4 +1,4 @@
+-/* Copyright (C) 2001-2021 Artifex Software, Inc.
++/* Copyright (C) 2001-2022 Artifex Software, Inc.
+    All Rights Reserved.
+ 
+    This software is provided AS-IS with no warranty, either express or
+@@ -459,6 +459,7 @@ gs_type1_piece_codes(/*const*/ gs_font_type1 *pfont, /* lgtm[cpp/use-of-goto] */
+             else {
+                 c = fixed2int_var(*csp) + pdata->gsubrNumberBias;
+             }
++            CS_CHECK_IPSTACK(ipsp + 1, ipstack);
+             code = pdata->procs.subr_data
+                 (pfont, c, true, &ipsp[1].cs_data);
+             if (code < 0)
+@@ -479,6 +480,7 @@ gs_type1_piece_codes(/*const*/ gs_font_type1 *pfont, /* lgtm[cpp/use-of-goto] */
+             else {
+                 c = fixed2int_var(*csp) + pdata->subroutineNumberBias;
+             }
++            CS_CHECK_IPSTACK(ipsp + 1, ipstack);
+             code = pdata->procs.subr_data
+                 (pfont, c, false, &ipsp[1].cs_data);
+             if (code < 0)
+@@ -498,6 +500,7 @@ gs_type1_piece_codes(/*const*/ gs_font_type1 *pfont, /* lgtm[cpp/use-of-goto] */
+             else
+                 call_depth--;
+             gs_glyph_data_free(&ipsp->cs_data, "gs_type1_piece_codes");
++            CS_CHECK_IPSTACK(ipsp, ipstack);
+             --ipsp;
+             if (ipsp < ipstack)
+                 return (gs_note_error(gs_error_invalidfont));
