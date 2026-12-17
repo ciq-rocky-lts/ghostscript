@@ -34,7 +34,7 @@
 Name:             ghostscript
 Summary:          Interpreter for PostScript language & PDF
 Version:          9.25
-Release:          10%{?dist}.1
+Release:          10.1%{?dist}.1
 
 License:          AGPLv3+
 
@@ -116,6 +116,16 @@ Patch022: CVE-2024-46953.patch
 # ------------------
 Patch100: ghostscript-9.23-100-run-dvipdf-securely.patch
 Patch101: ghostscript-9.25-101-reenable-cups-filters.patch
+# CVE-2023-46751 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/705a1d0652ba1fab79baa416414279064650c365/SOURCES/gs-CVE-2023-46751.patch
+Patch102: ghostscript-9.25-CVE-2023-46751.patch
+# CVE-2026-39919 - adapted from github.com: https://github.com/ArtifexSoftware/ghostpdl/commit/0a8bf88e39db07b0751a58d6ec1cf992073e4dc1.patch (context lines adapted to the target tree)
+Patch103: ghostscript-9.25-CVE-2026-39919.patch
+# CVE-2024-46956 - adapted from github.com: https://github.com/ArtifexSoftware/ghostpdl/commit/0a8bf88e39db07b0751a58d6ec1cf992073e4dc1.patch (relative to the source it omits 9 changed lines)
+Patch104: CVE-2024-46956.patch
+# CVE-2024-46954 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/705a1d0652ba1fab79baa416414279064650c365/SOURCES/0001-Bug-705911-Fix-Ghostscript-s-encoding-decoding-of-UT.patch (prerequisite restructure of base/gp_wutf8.c that the distro ships with the CVE fix)
+Patch105: 0001-Bug-705911-Fix-Ghostscript-s-encoding-decoding-of-UT.patch
+# CVE-2024-46954 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/705a1d0652ba1fab79baa416414279064650c365/SOURCES/0001-Bug-707788-Fix-decode_utf8-to-forbid-overlong-encodi.patch (the overlong-encoding rejection itself, upstream commit 55f587dd039282316f512e1bea64218fd991f934)
+Patch106: 0001-Bug-707788-Fix-decode_utf8-to-forbid-overlong-encodi.patch
 
 
 # Downstream patches for RHEL -- patches that we keep only in RHEL for various
@@ -434,6 +444,12 @@ install -m 0755 -d %{buildroot}%{_sysconfdir}/%{name}/
 # =============================================================================
 
 %changelog
+* Wed Nov 18 2026 pmp <packager@ciq.com> - 9.25-10.1.1
+- Fix CVE-2023-46751
+- Fix CVE-2026-39919
+- Fix CVE-2024-46956
+- Fix CVE-2024-46954
+
 * Thu Jan 02 2025 Anmol Jain <ajain@ciq.com> - 9.25-10.1
 - fix for CVE-2024-46951 & CVE-2024-46953
 
