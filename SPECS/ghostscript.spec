@@ -42,7 +42,7 @@
 Name:             ghostscript
 Summary:          Interpreter for PostScript language & PDF
 Version:          9.54.0
-Release:          19%{?dist}
+Release:          19.1%{?dist}
 
 License:          AGPLv3+
 
@@ -123,6 +123,8 @@ Patch014: gs-CVE-2024-33869.patch
 Patch015: 0001-Uniprint-device-prevent-string-configuration-changes.patch
 # RHEL-18397 CVE-2023-46751 ghostscript: dangling pointer in gdev_prn_open_printer_seekable()
 # partially taken from https://cgit.ghostscript.com/cgi-bin/cgit.cgi/ghostpdl.git/commit/?id=dcdbc595c13c9
+# byte-identical to the Rocky r9 source (489 bytes, cmp): https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/r9/SOURCES/gs-cve-2023-46751.patch
+# (the Rocky src-rhel c8 blob is a different, 476-byte RHEL 8 variant and is NOT this patch's source)
 Patch016: gs-cve-2023-46751.patch
 # RHEL-67048 CVE-2024-46951 ghostscript: Arbitrary Code Execution in Artifex Ghostscript Pattern Color Space
 # https://cgit.ghostscript.com/cgi-bin/cgit.cgi/ghostpdl.git/commit/?id=f49812186baa7
@@ -141,6 +143,27 @@ Patch021: 0001-PostScript-interpreter-fix-buffer-length-check.patch
 # RHEL-88966 CVE-2025-27832 ghostscript: NPDL device: Compression buffer overflow
 # https://github.com/ArtifexSoftware/ghostpdl/commit/57291c84633
 Patch022: 0001-Bug-708133-Avoid-integer-overflow-leading-to-buffer-.patch
+# CVE-2026-39919, CVE-2026-103226 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/5717e779299ef2fc5175eea6d5249b8ba3130efa/SOURCES/0001-OpenJPEG-Fix-overreading-bytes-in-some-conditions.patch
+Patch23: ghostscript-9.54.0-CVE-2026-39919.patch
+# CVE-2026-103226, CVE-2026-39919 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/8fd9430b411666dec7c4ecd46cef80d7ed7bd3f0/SOURCES/0001-pdfwrite-bound-check-control-stack-in-type-1-2-font-.patch
+Patch24: ghostscript-9.54.0-CVE-2026-103226.patch
+# CVE-2026-101258 - backport carried from the Rocky Linux r9 staging source; per-part cmp below
+# part 1 is byte-identical to its Rocky r9 source (3589 bytes, cmp): https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/r9/SOURCES/0001-PostScript-interpreter-don-t-permit-local-inside-glo.patch
+# part 2 is NOT byte-identical: 3151 bytes (sha256 f66e965d460278ca...) vs the 2908-byte r9 blob (sha256 8a9e70ee34524017...).
+#   Only the mail header differs -- the quoted bug title drops the base/gsfunc3.c path and a five-line note is added; every
+#   hunk body is identical to the r9 source: https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/r9/SOURCES/0001-graphics-library-Shadings-with-arrays-of-Functions-v.patch
+# part 3 is byte-identical to its Rocky r9 source (7935 bytes, cmp): https://git.rockylinux.org/staging/rpms/ghostscript/-/raw/r9/SOURCES/0001-PostScript-interpreter-procedural-data-sink-filter-d.patch
+Patch25: ghostscript-9.54.0-CVE-2026-101258_p1.patch
+# CVE-2026-101258 part 2 - the Rocky r9 patch verbatim except its mbox header (title trim + note); the diff body is byte-identical (cmp above)
+Patch26: ghostscript-9.54.0-CVE-2026-101258_p2.patch
+# CVE-2026-101258 part 3 - byte-identical to the Rocky r9 source (cmp above)
+Patch27: ghostscript-9.54.0-CVE-2026-101258_p3.patch
+# CVE-2026-125396 - the upstream Resource/Init/gs_fonts.ps change is a git binary delta, so it is re-expressed here as text
+# source: https://github.com/ArtifexSoftware/ghostpdl/commit/a5d596bb0ac2339a150494191d6f82e6f5fad470.patch (upstream default
+# branch, reachable from master)
+Patch28: ghostscript-9.54.0-CVE-2026-125396.patch
+# CVE-2026-103226
+Patch29: ghostscript-9.54.0-CVE-2026-103226-ipstack-bound.patch
 
 # Downstream patches -- these should be always included when doing rebase:
 # ------------------
@@ -474,6 +497,12 @@ done
 # =============================================================================
 
 %changelog
+* Mon Nov 16 2026 pmp <group_100592460_bot_0ba364be0d478cdb653e6b1b0c6eeabf@noreply.gitlab.com> - 9.54.0-19.1
+- Fix CVE-2026-39919
+- Fix CVE-2026-103226
+- Fix CVE-2026-101258
+- Fix CVE-2026-125396
+
 * Wed May 07 2025 Zdenek Dohnal <zdohnal@redhat.com> - 9.54.0-19
 - RHEL-88966 CVE-2025-27832 ghostscript: NPDL device: Compression buffer overflow
 
